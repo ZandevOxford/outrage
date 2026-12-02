@@ -2,7 +2,7 @@
 
 Notable changes to `outrage`. This project follows [semantic versioning](https://semver.org).
 
-## Unreleased
+## 1.4.1 - 2026-12-02
 
 The README's links to the documentation now point at GitHub, so they work
 on the PyPI page, which renders the README but has none of the files it
