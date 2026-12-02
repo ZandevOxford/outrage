@@ -2,6 +2,12 @@
 
 Notable changes to `outrage`. This project follows [semantic versioning](https://semver.org).
 
+## Unreleased
+
+The README's links to the documentation now point at GitHub, so they work
+on the PyPI page, which renders the README but has none of the files it
+linked to relatively.
+
 ## 1.4.0 - 2026-11-09
 
 `unchanged_since` now counts a write stamped in the watermark's own

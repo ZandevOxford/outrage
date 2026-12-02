@@ -30,19 +30,19 @@ and run:
 
 And that's it. That will set up the MCP server, tools, skills, agents and hooks
 such that when you run your LLM harness the agent will use the Outrage store
-as a memory. [Getting started](src/outrage/documents/guides/getting-started.md)
+as a memory. [Getting started](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/getting-started.md)
 has more.
 
 ## Guides
 
-* [Getting started](src/outrage/documents/guides/getting-started.md)
-* [Setting up projects](src/outrage/documents/guides/setting-up-projects.md)
-* [Mounting data stores](src/outrage/documents/guides/mounting-data-stores.md)
-* [Importing documents](src/outrage/documents/guides/importing-documents.md)
-* [Export and backup](src/outrage/documents/guides/export-and-backup.md)
-* [Parquet stores](src/outrage/documents/guides/parquet-stores.md)
-* [Postgres](src/outrage/documents/guides/postgres.md) - experimental.
-* [Smart search](src/outrage/documents/guides/smart-search.md) - experimental.
+* [Getting started](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/getting-started.md)
+* [Setting up projects](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/setting-up-projects.md)
+* [Mounting data stores](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/mounting-data-stores.md)
+* [Importing documents](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/importing-documents.md)
+* [Export and backup](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/export-and-backup.md)
+* [Parquet stores](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/parquet-stores.md)
+* [Postgres](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/postgres.md) - experimental.
+* [Smart search](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/smart-search.md) - experimental.
 
 ## Documentation
 
@@ -52,13 +52,13 @@ read-only at the `outrage` key, so a session reads the manual with the same
 tools it reads everything else with. It is ordinary markdown as well, so the
 links here work too.
 
-* **[the documents](src/outrage/documents/readme.md)** - the top of that tree,
+* **[the documents](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/readme.md)** - the top of that tree,
   and where to start. The guides, keys, the command line, the tools and the
   conventions all hang off it.
-* **[the command line](src/outrage/documents/cli.md)** and
-  **[the MCP tools](src/outrage/documents/tools.md)** - the reference for each
+* **[the command line](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/cli.md)** and
+  **[the MCP tools](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/tools.md)** - the reference for each
   front end.
-* **[the design](src/outrage/documents/design.md)** - why Outrage is built the
+* **[the design](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/design.md)** - why Outrage is built the
   way it is.
-* **[development](src/outrage/documents/development.md)** - the development
+* **[development](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/development.md)** - the development
   environment, for working on Outrage itself.
