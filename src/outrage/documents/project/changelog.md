@@ -2,7 +2,7 @@
 
 Notable changes to `outrage`. This project follows [semantic versioning](https://semver.org).
 
-## Unreleased
+## 1.5.0 - 2026-12-09
 
 `outrage desktop` registers the MCP server with the Claude Desktop app, in
 its `claude_desktop_config.json`: under `~/Library/Application Support/Claude`
