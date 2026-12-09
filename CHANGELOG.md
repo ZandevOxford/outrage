@@ -2,6 +2,28 @@
 
 Notable changes to `outrage`. This project follows [semantic versioning](https://semver.org).
 
+## Unreleased
+
+`outrage desktop` registers the MCP server with the Claude Desktop app, in
+its `claude_desktop_config.json`: under `~/Library/Application Support/Claude`
+on macOS, `%APPDATA%\Claude` on Windows (or the Microsoft Store build's own
+folder, which it reads instead, when there is one) and `~/.config/Claude`
+elsewhere. The app belongs to no project, so the store is the user-wide
+`~/.outrage` unless `--dir` names another, and `--config` names the file to
+write. The entry is marked, so it is found again if renamed. `outrage desktop
+--remove` takes it out, refusing as `uninit` does when it holds something
+outrage did not write. No skills are installed, since the app keeps those in
+the account rather than on disk.
+
+Outrage now recognises its own server entries and session-start hooks only by
+its own name. It used to claim any entry whose marker ended
+`-managed:mcp-server` or `-managed:session-start`, so another tool using the
+same scheme in a shared file, such as `divinatory` in a project's
+`.codex/config.toml`, had its entry replaced by `outrage init`. Hooks written
+under the earlier name `rage` are still recognised. `install.MARKER_MATCH`
+and `config.MARKER_MATCH` keep their names and now hold outrage's own marker,
+and `install.MARKER_PATTERN` is the hooks' matcher.
+
 ## 1.4.1 - 2026-12-02
 
 The README's links to the documentation now point at GitHub, so they work

@@ -1725,6 +1725,14 @@ def _config_server_not_an_object(name: Namer, /, *, path: str, server: str, **_:
     return f"{path} has a {server!r} server that is not an object; leaving it alone"
 
 
+@template("desktop-not-found")
+def _desktop_not_found(name: Namer, /, *, folder: str, spell: Speller, **_: Any) -> str:
+    return (
+        f"no Claude Desktop configuration folder at {folder}; is the app installed? "
+        f"{spell('config')} names the file to write instead"
+    )
+
+
 @template("config-not-toml")
 def _config_not_toml(name: Namer, /, *, path: str, reason: str, **_: Any) -> str:
     return f"{path} is not valid TOML ({reason}); leaving it alone"

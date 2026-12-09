@@ -11,337 +11,340 @@
 4801 4801 84
 
 ## The bridge this is
-7600 7602 135
+7719 7721 137
 
 ## The packaged files have no identity, so there is a receipt
-8500 8502 151
+8619 8621 153
 
 ### outrage.install.ASSET_DIRS *= ('skills', 'agents')*
-10507 10509 184
+10626 10628 186
 
 ### outrage.install.CLAUDE_DIR *= '.claude'*
-10789 10791 190
+10908 10910 192
 
 ### outrage.install.CODEX_DIR *= '.codex'*
-11050 11052 196
+11169 11171 198
 
 ### outrage.install.CURSOR_DIR *= '.cursor'*
-11245 11247 201
+11364 11366 203
 
 ### outrage.install.GITHUB_DIR *= '.github'*
-11473 11475 206
+11592 11594 208
 
 ### outrage.install.CLAUDE_HOOK *= HookTarget(name='Claude Code', template=PosixPath('settings.json'), relative=PosixPath('.claude/settings.json'), event='SessionStart', base={}, context_field=None, payload_flag=None)*
-11597 11599 210
+11716 11718 212
 
 ### outrage.install.CODEX_HOOK *= HookTarget(name='Codex', template=PosixPath('codex.json'), relative=PosixPath('.codex/hooks.json'), event='SessionStart', base={}, context_field=None, payload_flag=None)*
-11873 11875 214
+11992 11994 216
 
 ### outrage.install.COPILOT_HOOK *= HookTarget(name='Copilot CLI', template=PosixPath('copilot.json'), relative=PosixPath('.github/hooks/outrage.json'), event='sessionStart', base={'version': 1}, context_field='additionalContext', payload_flag='--copilot')*
-12380 12382 222
+12499 12501 224
 
 ### outrage.install.CURSOR_HOOK *= HookTarget(name='Cursor', template=PosixPath('cursor.json'), relative=PosixPath('.cursor/hooks.json'), event='sessionStart', base={'version': 1}, context_field='additional_context', payload_flag='--cursor')*
-12823 12825 228
+12942 12944 230
 
 ### outrage.install.HOOKS_FIELD *= 'hooks'*
-13373 13375 236
+13492 13494 238
 
 ### outrage.install.HOOK_TARGETS *= (HookTarget(name='Claude Code', template=PosixPath('settings.json'), relative=PosixPath('.claude/settings.json'), event='SessionStart', base={}, context_field=None, payload_flag=None), HookTarget(name='Copilot CLI', template=PosixPath('copilot.json'), relative=PosixPath('.github/hooks/outrage.json'), event='sessionStart', base={'version': 1}, context_field='additionalContext', payload_flag='--copilot'), HookTarget(name='Codex', template=PosixPath('codex.json'), relative=PosixPath('.codex/hooks.json'), event='SessionStart', base={}, context_field=None, payload_flag=None), HookTarget(name='Cursor', template=PosixPath('cursor.json'), relative=PosixPath('.cursor/hooks.json'), event='sessionStart', base={'version': 1}, context_field='additional_context', payload_flag='--cursor'))*
-13543 13545 241
+13662 13664 243
 
 ### outrage.install.MARKER *= 'outrage-managed:session-start'*
-14432 14434 245
+14551 14553 247
 
-### outrage.install.MARKER_MATCH *= '-managed:session-start'*
-14632 14634 250
+### outrage.install.MARKER_MATCH *= 'outrage-managed:session-start'*
+14751 14753 252
+
+### outrage.install.MARKER_PATTERN *= re.compile('(?<![\\\\w-])(?:out)?rage-managed:session-start')*
+15097 15099 258
 
 ### outrage.install.SESSIONSTART_MARKER *= 'outrage-managed:session-start:v3'*
-14927 14929 256
+15461 15463 265
 
 ### outrage.install.SETTINGS_NAME *= 'settings.json'*
-15172 15174 261
+15707 15709 270
 
 ### *class* outrage.install.Edit(path: Path, document: Any | None = None, original: str | None = None, toml: bool = False, delete: bool = False)
-15327 15329 265
+15862 15864 274
 
 #### path *: Path*
-16180 16182 274
+16715 16717 283
 
 #### document *: Any | None*
-16263 16265 276
+16798 16800 285
 
 #### original *: str | None*
-16482 16484 280
+17017 17019 289
 
 #### toml *: bool*
-16691 16693 284
+17226 17228 293
 
 #### delete *: bool*
-16769 16771 286
+17304 17306 295
 
 ### *class* outrage.install.FileChange(path: Path, source: Path, action: str, relative: str = '')
-16849 16851 288
+17384 17386 297
 
 #### path *: Path*
-17328 17330 294
+17863 17865 303
 
 #### source *: Path*
-17411 17413 296
+17946 17948 305
 
 #### action *: str*
-17496 17498 298
+18031 18033 307
 
 #### relative *: str*
-18306 18308 325
+18841 18843 334
 
 #### *property* writes *: bool*
-18485 18487 330
+19020 19022 339
 
 #### *property* refuses *: bool*
-18630 18632 334
+19165 19167 343
 
 #### describe() → str
-18773 18775 338
+19308 19310 347
 
 ### *class* outrage.install.HookChange(path: Path, action: str, entry: dict[str, Any], previous: dict[str, Any] | None, duplicates: int = 0, target: HookTarget = HookTarget(name='Claude Code', template=PosixPath('settings.json'), relative=PosixPath('.claude/settings.json'), event='SessionStart', base={}, context_field=None, payload_flag=None), refusals: tuple[Refusal, ...] = ())
-18852 18856 340
+19387 19391 349
 
 #### path *: Path*
-20073 20077 346
+20608 20612 355
 
 #### action *: str*
-20156 20160 348
+20691 20695 357
 
 #### entry *: dict[str, Any]*
-20369 20373 354
+20904 20908 363
 
 #### previous *: dict[str, Any] | None*
-20573 20577 356
+21108 21112 365
 
 #### duplicates *: int*
-20903 20907 360
+21438 21442 369
 
 #### target *: HookTarget*
-21058 21062 364
+21593 21597 373
 
 #### refusals *: tuple[Refusal, ...]*
-21188 21192 368
+21723 21727 377
 
 #### *property* writes *: bool*
-21661 21665 377
+22196 22200 386
 
 #### describe() → str
-21752 21756 379
+22287 22291 388
 
 ### *class* outrage.install.HookTarget(name: str, template: Path, relative: Path, event: str, base: dict[str, ~typing.Any]=<factory>, context_field: str | None = None, payload_flag: str | None = None)
-21831 21837 381
+22366 22372 390
 
 #### name *: str*
-22938 22944 392
+23473 23479 401
 
 #### template *: Path*
-23060 23066 396
+23595 23601 405
 
 #### relative *: Path*
-23762 23768 408
+24297 24303 417
 
 #### event *: str*
-23901 23907 412
+24436 24442 421
 
 #### base *: dict[str, Any]*
-24037 24043 416
+24572 24578 425
 
 #### context_field *: str | None*
-24539 24545 425
+25074 25080 434
 
 #### payload_flag *: str | None*
-25092 25098 435
+25627 25633 444
 
 #### *property* fragment *: Path*
-25635 25641 444
+26170 26176 453
 
 #### path(project_dir: str | Path) → Path
-25931 25937 451
+26466 26472 460
 
 ### *exception* outrage.install.InstallError(code: str, \*\*details: Any)
-26227 26235 455
+26762 26770 464
 
 ### *class* outrage.install.InstallRecord(files: dict[str, str], version: int = 1)
-26521 26529 461
+27056 27064 470
 
 #### files *: dict[str, str]*
-27230 27238 471
+27765 27773 480
 
 #### version *: int*
-27647 27655 477
+28182 28190 486
 
 #### *static* path_for(root: str | Path) → Path
-27726 27734 479
+28261 28269 488
 
 #### *classmethod* read(root: str | Path) → InstallRecord | None
-28013 28023 483
+28548 28558 492
 
 #### *classmethod* of(changes: Sequence[FileChange]) → InstallRecord
-28611 28623 492
+29146 29158 501
 
 #### matches(relative: str, content: bytes) → bool
-29153 29167 501
+29688 29702 510
 
 #### write(root: str | Path) → bool
-29430 29446 505
+29965 29981 514
 
 ### *class* outrage.install.Installation(project_dir: Path, server: Change, codex_server: Change, cursor_server: Change, hooks: tuple[HookChange, ...], assets: tuple[FileChange, ...], codex_assets: tuple[FileChange, ...], copilot_assets: tuple[FileChange, ...], table: Starter, refusals: tuple[Refusal, ...] = ())
-29840 29858 512
+30375 30393 521
 
 #### project_dir *: Path*
-30951 30969 518
+31486 31504 527
 
 #### server *: Change*
-31041 31059 520
+31576 31594 529
 
 #### codex_server *: Change*
-31100 31118 522
+31635 31653 531
 
 #### cursor_server *: Change*
-31238 31256 526
+31773 31791 535
 
 #### hooks *: tuple[HookChange, ...]*
-31479 31497 531
+32014 32032 540
 
 #### assets *: tuple[FileChange, ...]*
-31680 31698 535
+32215 32233 544
 
 #### codex_assets *: tuple[FileChange, ...]*
-31841 31859 539
+32376 32394 548
 
 #### copilot_assets *: tuple[FileChange, ...]*
-31991 32009 543
+32526 32544 552
 
 #### table *: Starter*
-32149 32167 547
+32684 32702 556
 
 #### refusals *: tuple[Refusal, ...]*
-32288 32306 551
+32823 32841 560
 
 #### *property* writes *: bool*
-32720 32738 560
+33255 33273 569
 
 ### outrage.install.RECORD_NAME *= '.outrage.json'*
-32811 32829 562
+33346 33364 571
 
 ### outrage.install.RECORD_VERSION *= 1*
-33083 33101 568
+33618 33636 577
 
 ### *class* outrage.install.Uninstallation(project_dir: Path, forced: bool, server: Change, codex_server: Change, cursor_server: Change, hooks: tuple[HookChange, ...], assets: tuple[FileChange, ...], codex_assets: tuple[FileChange, ...], copilot_assets: tuple[FileChange, ...], receipts: tuple[Path, ...], file_refusals: tuple[Refusal, ...] = (), edits: tuple[Edit, ...] = ())
-33272 33290 573
+33807 33825 582
 
 #### project_dir *: Path*
-34804 34822 582
+35339 35357 591
 
 #### forced *: bool*
-34894 34912 584
+35429 35447 593
 
 #### server *: Change*
-34974 34992 586
+35509 35527 595
 
 #### codex_server *: Change*
-35033 35051 588
+35568 35586 597
 
 #### cursor_server *: Change*
-35098 35116 590
+35633 35651 599
 
 #### hooks *: tuple[HookChange, ...]*
-35164 35182 592
+35699 35717 601
 
 #### assets *: tuple[FileChange, ...]*
-35292 35310 594
+35827 35845 603
 
 #### codex_assets *: tuple[FileChange, ...]*
-35421 35439 596
+35956 35974 605
 
 #### copilot_assets *: tuple[FileChange, ...]*
-35556 35574 598
+36091 36109 607
 
 #### receipts *: tuple[Path, ...]*
-35693 35711 600
+36228 36246 609
 
 #### file_refusals *: tuple[Refusal, ...]*
-35989 36007 605
+36524 36542 614
 
 #### edits *: tuple[Edit, ...]*
-36127 36145 607
+36662 36680 616
 
 #### *property* refusals *: tuple[Refusal, ...]*
-36243 36261 609
+36778 36796 618
 
 #### *property* blocking *: tuple[Refusal, ...]*
-36455 36473 613
+36990 37008 622
 
 #### *property* writes *: bool*
-36675 36693 617
+37210 37228 626
 
 ### outrage.install.apply_uninit(plan: Uninstallation) → None
-36766 36784 619
+37301 37319 628
 
 ### outrage.install.asset_refusals(changes: Sequence[FileChange]) → list[Refusal]
-37483 37503 632
+38018 38038 641
 
 ### outrage.install.asset_sources() → list[tuple[Path, Path]]
-37911 37933 638
+38446 38468 647
 
 ### outrage.install.codex_asset_sources() → list[tuple[Path, Path]]
-38288 38312 642
+38823 38847 651
 
 ### outrage.install.copilot_asset_sources() → list[tuple[Path, Path]]
-38664 38690 646
+39199 39225 655
 
 ### outrage.install.init(project_dir: str | Path, directory: str | Path | None = None, \*, log: Any = None, log_content: str | None = None, no_info: bool = False, no_remount: bool = False, no_versioning: bool = False, smart_search: bool = False, root_mount: str | None = None, mounts: Sequence[str] = (), read_only_mounts: Sequence[str] = (), dry_run: bool = False, force: bool = False) → Installation
-39045 39073 650
+39580 39608 659
 
 ### outrage.install.install(project_dir: str | Path, dry_run: bool = False, \*, target: HookTarget = CLAUDE_HOOK) → HookChange
-43017 43047 688
+43552 43582 697
 
 ### outrage.install.is_ours(entry: Any) → bool
-43581 43613 695
+44116 44148 704
 
 ### outrage.install.plan(path: Path, entry: dict[str, Any] | None = None, \*, target: HookTarget = CLAUDE_HOOK) → tuple[HookChange, dict[str, Any], str | None]
-44366 44400 709
+44913 44947 719
 
 ### outrage.install.plan_assets(project_dir: str | Path) → list[FileChange]
-45522 45558 718
+46069 46105 728
 
 ### outrage.install.plan_hook_removal(path: Path, \*, target: HookTarget = CLAUDE_HOOK) → tuple[HookChange, dict[str, Any] | None, str | None]
-45883 45921 722
+46430 46468 732
 
 ### outrage.install.plan_codex_assets(project_dir: str | Path) → list[FileChange]
-47293 47333 740
+47840 47880 750
 
 ### outrage.install.plan_copilot_assets(project_dir: str | Path) → list[FileChange]
-47658 47700 744
+48205 48247 754
 
 ### outrage.install.plan_uninit(project_dir: str | Path, \*, force: bool = False) → Uninstallation
-48027 48071 748
+48574 48618 758
 
 ### outrage.install.removal_action(change: FileChange, \*, forced: bool = False) → str
-48991 49037 763
+49538 49584 773
 
 ### outrage.install.removal_refusals(changes: Sequence[FileChange]) → list[Refusal]
-49545 49593 772
+50092 50140 782
 
 ### outrage.install.settings_path(project_dir: str | Path) → Path
-50259 50309 782
+50806 50856 792
 
 ### outrage.install.uninit(project_dir: str | Path, \*, dry_run: bool = False, force: bool = False) → Uninstallation
-50574 50626 786
+51121 51173 796
 
 ### outrage.install.sessionstart_command(executable: str | PathLike[str] | None = None, \*, target: HookTarget = CLAUDE_HOOK) → str
-51929 51983 805
+52476 52530 815
 
 ### outrage.install.sessionstart_payload(\*, target: HookTarget = CLAUDE_HOOK) → dict[str, Any]
-53127 53183 821
+53674 53730 831
 
 ### outrage.install.template_entry(target: HookTarget = CLAUDE_HOOK) → dict[str, Any]
-53788 53846 830
+54335 54393 840
 
 ### outrage.install.write_assets(changes: list[FileChange], \*, force: bool = False) → None
-54470 54530 840
+55017 55077 850

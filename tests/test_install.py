@@ -89,8 +89,7 @@ def marked_by_a_former_name(text: str, name: str, version: int = 2) -> dict:
     """An entry as a release under a *different* product name would have written it.
 
     ``rage`` is the one that actually shipped: 0.1.1 wrote it, and the rename is
-    what made recognising it a problem. The second name is there to say the
-    matcher is not special-casing that one.
+    what made recognising it a problem. Any other name is another product's.
     """
     comment = f"{name}-managed:session-start:v{version}"
     return {"hooks": [{"type": "command", "command": f"echo {text!r}  # {comment}"}]}
@@ -332,12 +331,11 @@ def test_replaces_our_older_entry_in_place(tmp_path):
     assert entries(path) == [FOREIGN, template_entry()]
 
 
-@pytest.mark.parametrize("name", ["rage", "former"])
-def test_replaces_an_entry_written_under_a_former_product_name(tmp_path, name):
+def test_replaces_an_entry_written_under_a_former_product_name(tmp_path):
     # The rename to `outrage` moved the marker, so an upgrade stopped
     # recognising what the previous release wrote and appended a second hook.
     path = settings_path(tmp_path)
-    previous = marked_by_a_former_name("old text", name)
+    previous = marked_by_a_former_name("old text", "rage")
     write_json(path, {"hooks": {HOOK_EVENT: [FOREIGN, previous]}})
 
     change = install(tmp_path)
@@ -345,6 +343,21 @@ def test_replaces_an_entry_written_under_a_former_product_name(tmp_path, name):
     assert change.action == "updated", "a renamed marker must not append a second hook"
     assert change.previous == previous
     assert entries(path) == [FOREIGN, template_entry()]
+
+
+@pytest.mark.parametrize("name", ["divinatory", "storage", "x-outrage"])
+def test_leaves_another_products_marked_entry_alone(tmp_path, name):
+    # Another tool using the same marker scheme, or one whose name merely ends
+    # in ours, shares the settings file without its hook being claimed.
+    path = settings_path(tmp_path)
+    theirs = marked_by_a_former_name("their text", name)
+    write_json(path, {"hooks": {HOOK_EVENT: [theirs]}})
+
+    assert not is_ours(theirs)
+    change = install(tmp_path)
+
+    assert change.action == "created"
+    assert entries(path) == [theirs, template_entry()]
 
 
 def test_removes_duplicates_left_by_a_run_that_could_not_identify_them(tmp_path):
@@ -1551,3 +1564,10 @@ def test_the_option_whitelist_is_derived_rather_than_copied():
     assert config_module.known_options() == emitted
     assert not {"--mount", "--mount-ro", "--root-mount"} & config_module.known_options()
     assert config_module.known_fields() == {"command", "args", "type"}
+
+
+def test_the_marker_match_is_kept_and_names_only_this_product():
+    """The constant stays public under 1.0, narrowed rather than removed."""
+    assert install_module.MARKER_MATCH == "outrage-managed:session-start"
+    assert install_module.MARKER_MATCH in install_module.SESSIONSTART_MARKER
+    assert install_module.MARKER_PATTERN.search(install_module.MARKER_MATCH)

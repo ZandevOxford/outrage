@@ -61,6 +61,31 @@ launched leaves nothing to diagnose. Writing it is harmless if it turns out to
 be inferred anyway, and omitting it is not if it is not, so the asymmetry
 decides it. The same reasoning as the Codex hook's ``matcher`` - ship what is
 documented and do not improve on it.
+
+## Claude Desktop is the user's, not a project's
+
+The Claude Desktop app reads one ``claude_desktop_config.json`` for its user, in
+``.mcp.json``'s shape, so the same :func:`plan` writes it and only the path is
+new. Where that is depends on the system - :func:`desktop_config_path`:
+
+* macOS: ``~/Library/Application Support/Claude``.
+* Windows: ``%APPDATA%\\Claude``, except that the packaged (MSIX) build reads
+  its own copy of that folder under its package,
+  ``%LOCALAPPDATA%\\Packages\\Claude_<id>\\LocalCache\\Roaming\\Claude``,
+  and silently ignores a file written to the documented place. So a package
+  folder wins whenever one exists.
+* Anything else: ``$XDG_CONFIG_HOME/Claude``, else ``~/.config/Claude``.
+
+Desktop has no project, so its one entry cannot name a project's store; the
+default is the user-wide directory that already holds the home store
+(:func:`desktop_store_dir`). A root store there is ``store.sqlite`` beside
+``home.sqlite``, a name chosen so that the two never alias.
+
+The entry carries :data:`SERVER_MARKER`, as Codex's does, so it is found again
+under whatever name somebody has given it. A JSON object could be keyed by name
+alone, as ``.mcp.json`` is, but this file is the user's for every server they
+run, and renaming one there is an ordinary thing to do. :func:`plan` and
+:func:`plan_removal` look for the marker before the name.
 """
 
 from __future__ import annotations
@@ -134,15 +159,27 @@ CURSOR_SERVER_TYPE = "stdio"
 #: different scope.
 CURSOR_SCOPE = "project"
 
+#: The Claude Desktop app's configuration file, in its folder.
+DESKTOP_CONFIG_NAME = "claude_desktop_config.json"
+
+#: The app's folder name, and the start of its Windows package's folder name.
+DESKTOP_APP_DIR = "Claude"
+
+#: What :func:`plan` is told a Claude Desktop entry's scope is: the user's,
+#: since the app reads one file for everything it runs.
+DESKTOP_SCOPE = "user"
+
 #: What marks a server entry as outrage's, minus the ``:vN``. Names the server
 #: entry, not the client that reads it.
 MARKER = "outrage-managed:mcp-server"
 
-#: What recognising an entry compares: :data:`MARKER` without the product name,
-#: so a rename does not stop an entry being recognised, and without the version,
-#: so an upgrade does not either. The rule :mod:`outrage.install` follows for
-#: its hooks.
-MARKER_MATCH = "-managed:mcp-server"
+#: What recognising an entry compares: :data:`MARKER` without the version, so
+#: an upgrade does not stop an entry being recognised. Unlike the hooks' match
+#: in :mod:`outrage.install` it keeps the product name: other servers use the
+#: same scheme (``divinatory-managed:mcp-server``) in files shared with this
+#: one, Claude Desktop's and Codex's, and a match without the name claims their
+#: entries. This marker has only ever been written under this name.
+MARKER_MATCH = "outrage-managed:mcp-server"
 
 #: The complete marker written as the first server argument.
 SERVER_MARKER = f"{MARKER}:v1"
@@ -560,6 +597,10 @@ def plan(
     if not isinstance(servers, dict):
         raise ConfigError("config-field-not-an-object", path=str(path), field=SERVERS_FIELD)
 
+    # A marked entry replaces the one carrying the marker under whatever name
+    # it has, so a server renamed in the file is updated rather than doubled.
+    if _is_string_list(entry.get("args")) and any(map(is_server_marker, entry["args"])):
+        name = _marked_server(servers) or name
     previous = servers.get(name)
     if previous is not None and not isinstance(previous, dict):
         raise ConfigError("config-server-not-an-object", path=str(path), server=name)
@@ -594,6 +635,10 @@ def plan_removal(
     name: str = SERVER_NAME,
 ) -> tuple[Change, dict[str, Any] | None, str | None]:
     """Work out what taking ``name``'s entry out of ``path`` would change.
+
+    An entry carrying the marker is the one taken, whatever its name, and
+    ``name`` only when none does: an unmarked file - every ``.mcp.json`` - is
+    keyed by name as it always was.
 
     Returns what :func:`plan` returns, so a caller previews and writes the same
     way, with ``None`` in place of the configuration when there is nothing to
@@ -631,6 +676,7 @@ def plan_removal(
         )
         return _refused(path, scope, name, refusal), None, original
 
+    name = _marked_server(servers) or name
     previous = servers.get(name)
     if previous is None:
         return _absent(path, scope, name), None, original
@@ -752,6 +798,61 @@ def cursor_config_path(project_dir: str | os.PathLike[str] | None = None) -> Pat
     entry naming one project's store directory is wrong in every other one.
     """
     return Path(project_dir or Path.cwd()).expanduser().resolve() / CURSOR_CONFIG_NAME
+
+
+def desktop_config_path(
+    *,
+    platform: str | None = None,
+    environ: Mapping[str, str] | None = None,
+    home: Path | None = None,
+) -> Path:
+    """Where the Claude Desktop app reads its configuration on this system.
+
+    ``platform``, ``environ`` and ``home`` default to this system's, and are
+    there to be given for another. On Windows the packaged build's folder is
+    preferred: the first one already holding the app's folder, else the first
+    package. The file itself need not exist.
+    """
+    platform = platform or sys.platform
+    environ = os.environ if environ is None else environ
+    home = home or Path.home()
+    if platform == "darwin":
+        folder = home / "Library" / "Application Support" / DESKTOP_APP_DIR
+    elif platform == "win32":
+        folder = _windows_desktop_folder(environ, home)
+    else:
+        config_home = environ.get("XDG_CONFIG_HOME") or str(home / ".config")
+        folder = Path(config_home) / DESKTOP_APP_DIR
+    return folder / DESKTOP_CONFIG_NAME
+
+
+def _windows_desktop_folder(environ: Mapping[str, str], home: Path) -> Path:
+    local = environ.get("LOCALAPPDATA")
+    if local:
+        packages = Path(local) / "Packages"
+        folders = [
+            package / "LocalCache" / "Roaming" / DESKTOP_APP_DIR
+            for package in sorted(packages.glob(f"{DESKTOP_APP_DIR}_*"))
+            if package.is_dir()
+        ]
+        for folder in folders:
+            if folder.is_dir():
+                return folder
+        if folders:
+            return folders[0]
+    roaming = environ.get("APPDATA") or str(home / "AppData" / "Roaming")
+    return Path(roaming) / DESKTOP_APP_DIR
+
+
+def desktop_store_dir() -> Path:
+    """The store directory a Claude Desktop entry names when not told another.
+
+    The user-wide directory, the one holding the home store, because the app
+    belongs to no project.
+    """
+    from .home import path as home_store_path
+
+    return home_store_path().parent
 
 
 def cursor_entry(entry: dict[str, Any]) -> dict[str, Any]:
@@ -969,6 +1070,9 @@ __all__ = [
     "CURSOR_CONFIG_NAME",
     "CURSOR_SCOPE",
     "CURSOR_SERVER_TYPE",
+    "DESKTOP_APP_DIR",
+    "DESKTOP_CONFIG_NAME",
+    "DESKTOP_SCOPE",
     "MARKER",
     "MARKER_MATCH",
     "PROJECT_CONFIG_NAME",
@@ -986,6 +1090,8 @@ __all__ = [
     "cursor_config_path",
     "cursor_entry",
     "default_store_dir",
+    "desktop_config_path",
+    "desktop_store_dir",
     "entry_refusals",
     "is_server_marker",
     "known_fields",

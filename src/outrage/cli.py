@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import dataclasses
 import io
 import json
 import shlex
@@ -331,6 +332,59 @@ def argument_parser() -> argparse.ArgumentParser:
         help="Report what would change without writing anything.",
     )
     config.set_defaults(handler=_config_command)
+
+    desktop = subcommands.add_parser(
+        "desktop",
+        help="register the MCP server with the Claude Desktop app, or remove it",
+        description=(
+            "Register the outrage MCP server with the Claude Desktop app, in its "
+            "claude_desktop_config.json: under ~/Library/Application Support/Claude "
+            "on macOS, %APPDATA%\\Claude on Windows (or the Microsoft Store "
+            "build's own folder, which it reads instead, when there is one) and "
+            "~/.config/Claude elsewhere. The app belongs to no project, so the "
+            "store is the user-wide ~/.outrage unless --dir names another. Only "
+            "outrage's entry is touched, and it is marked, so it is found again "
+            "if renamed. Options already on it are kept unless this run names "
+            "the same one. No skills are installed: the app keeps those in the "
+            "account, not on disk. Restart the app to pick up a change."
+        ),
+    )
+    desktop.add_argument(
+        "--dir",
+        dest="directory",
+        metavar="PATH",
+        default=None,
+        help="Store directory to record. Defaults to the user-wide ~/.outrage.",
+    )
+    desktop.add_argument(
+        "--config",
+        metavar="FILE",
+        default=None,
+        help=(
+            "Configuration file to write, in place of the one the app reads on "
+            "this system. Used as given, where the app's own folder has to exist."
+        ),
+    )
+    _log_options(desktop)
+    desktop.add_argument(
+        "--remove",
+        action="store_true",
+        help=(
+            "Remove outrage's entry instead. Refuses, writing nothing, when the "
+            "entry carries something outrage did not write."
+        ),
+    )
+    desktop.add_argument(
+        "--force",
+        action="store_true",
+        help="With --remove, remove the entry even over what it refuses for.",
+    )
+    desktop.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Report what would change without writing anything.",
+    )
+    desktop.set_defaults(handler=_desktop_command)
 
     backup = subcommands.add_parser(
         "backup",
@@ -1782,6 +1836,59 @@ def _config_command(args: argparse.Namespace, out: TextIO) -> int:
         if table.writes:
             mountfile.write_starter(table)
     return 0
+
+
+#: What a Claude Desktop change is reported as, in place of its scope.
+_DESKTOP_LABEL = "Claude Desktop"
+
+
+def _desktop_command(args: argparse.Namespace, out: TextIO) -> int:
+    """Register outrage with Claude Desktop, remove it, or say what either would do."""
+    given = args.config is not None
+    path = (
+        Path(args.config).expanduser().absolute() if given else config_module.desktop_config_path()
+    )
+    scope = config_module.DESKTOP_SCOPE
+
+    if args.remove:
+        change, merged, original = config_module.plan_removal(path, scope)
+        if args.force and change.refusals and all(r.overridable for r in change.refusals):
+            change = dataclasses.replace(change, action="removed")
+        _report(change, out, dry_run=args.dry_run, label=_DESKTOP_LABEL)
+        if change.action == "refused":
+            _report_refusals(change.refusals, forced=args.force)
+            return 1
+        if change.writes and merged is not None and not args.dry_run:
+            config_module.write_config(path, merged, original)
+            print(_DESKTOP_RESTART, file=out)
+        return 0
+
+    if not given and not path.parent.is_dir():
+        # Most likely the app is not installed, and a folder made for it here
+        # would be one nothing reads.
+        raise config_module.ConfigError("desktop-not-found", folder=str(path.parent))
+
+    directory = args.directory or config_module.desktop_store_dir()
+    entry = config_module.server_entry(
+        directory,
+        log=args.log,
+        log_content=args.log_content,
+        no_info=args.no_info,
+        no_remount=args.no_remount,
+        no_versioning=args.no_versioning,
+        smart_search=args.smart_search,
+        marked=True,
+    )
+    change, merged, original = config_module.plan(path, scope, entry)
+    _report(change, out, dry_run=args.dry_run, label=_DESKTOP_LABEL)
+    print("  skills: not installed; the app keeps them in the account, not on disk", file=out)
+    if change.writes and not args.dry_run:
+        config_module.write_config(path, merged, original)
+        print(_DESKTOP_RESTART, file=out)
+    return 0
+
+
+_DESKTOP_RESTART = "Restart Claude Desktop to pick this up."
 
 
 def _report_table(table: mountfile.Starter, out: TextIO, *, dry_run: bool) -> None:

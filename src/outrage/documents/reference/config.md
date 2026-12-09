@@ -64,6 +64,31 @@ be inferred anyway, and omitting it is not if it is not, so the asymmetry
 decides it. The same reasoning as the Codex hook's `matcher` - ship what is
 documented and do not improve on it.
 
+## Claude Desktop is the user's, not a project's
+
+The Claude Desktop app reads one `claude_desktop_config.json` for its user, in
+`.mcp.json`'s shape, so the same [`plan()`](#outrage.config.plan) writes it and only the path is
+new. Where that is depends on the system - [`desktop_config_path()`](#outrage.config.desktop_config_path):
+
+* macOS: `~/Library/Application Support/Claude`.
+* Windows: `%APPDATA%\Claude`, except that the packaged (MSIX) build reads
+  its own copy of that folder under its package,
+  `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude`,
+  and silently ignores a file written to the documented place. So a package
+  folder wins whenever one exists.
+* Anything else: `$XDG_CONFIG_HOME/Claude`, else `~/.config/Claude`.
+
+Desktop has no project, so its one entry cannot name a project's store; the
+default is the user-wide directory that already holds the home store
+([`desktop_store_dir()`](#outrage.config.desktop_store_dir)). A root store there is `store.sqlite` beside
+`home.sqlite`, a name chosen so that the two never alias.
+
+The entry carries [`SERVER_MARKER`](#outrage.config.SERVER_MARKER), as Codex's does, so it is found again
+under whatever name somebody has given it. A JSON object could be keyed by name
+alone, as `.mcp.json` is, but this file is the user's for every server they
+run, and renaming one there is an ordinary thing to do. [`plan()`](#outrage.config.plan) and
+[`plan_removal()`](#outrage.config.plan_removal) look for the marker before the name.
+
 ### outrage.config.CLI_SCRIPT_NAME *= 'outrage'*
 
 Console script for the command line, the other half of the pair. A caller
@@ -97,17 +122,32 @@ different scope.
 What Cursor's documentation requires beside `command` for a server it
 launches itself. See the module docstring on why it is written out.
 
+### outrage.config.DESKTOP_APP_DIR *= 'Claude'*
+
+The app's folder name, and the start of its Windows package's folder name.
+
+### outrage.config.DESKTOP_CONFIG_NAME *= 'claude_desktop_config.json'*
+
+The Claude Desktop app's configuration file, in its folder.
+
+### outrage.config.DESKTOP_SCOPE *= 'user'*
+
+What [`plan()`](#outrage.config.plan) is told a Claude Desktop entry's scope is: the user's,
+since the app reads one file for everything it runs.
+
 ### outrage.config.MARKER *= 'outrage-managed:mcp-server'*
 
 What marks a server entry as outrage's, minus the `:vN`. Names the server
 entry, not the client that reads it.
 
-### outrage.config.MARKER_MATCH *= '-managed:mcp-server'*
+### outrage.config.MARKER_MATCH *= 'outrage-managed:mcp-server'*
 
-What recognising an entry compares: [`MARKER`](#outrage.config.MARKER) without the product name,
-so a rename does not stop an entry being recognised, and without the version,
-so an upgrade does not either. The rule [`outrage.install`](install.md#module-outrage.install) follows for
-its hooks.
+What recognising an entry compares: [`MARKER`](#outrage.config.MARKER) without the version, so
+an upgrade does not stop an entry being recognised. Unlike the hooks' match
+in [`outrage.install`](install.md#module-outrage.install) it keeps the product name: other servers use the
+same scheme (`divinatory-managed:mcp-server`) in files shared with this
+one, Claude Desktop's and Codex's, and a match without the name claims their
+entries. This marker has only ever been written under this name.
 
 ### outrage.config.PROJECT_CONFIG_NAME *= '.mcp.json'*
 
@@ -226,6 +266,22 @@ otherwise be a second edit in [`outrage.install`](install.md#module-outrage.inst
 ### outrage.config.default_store_dir(project_dir: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [PathLike](https://docs.python.org/3/library/os.html#os.PathLike)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
 Where the store goes when the caller does not say.
+
+### outrage.config.desktop_config_path(\*, platform: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, environ: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, home: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
+Where the Claude Desktop app reads its configuration on this system.
+
+`platform`, `environ` and `home` default to this system's, and are
+there to be given for another. On Windows the packaged build's folder is
+preferred: the first one already holding the app's folder, else the first
+package. The file itself need not exist.
+
+### outrage.config.desktop_store_dir() → [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
+The store directory a Claude Desktop entry names when not told another.
+
+The user-wide directory, the one holding the home store, because the app
+belongs to no project.
 
 ### outrage.config.entry_refusals(entry: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]) → [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[Refusal](errors.md#outrage.errors.Refusal)]
 
@@ -372,6 +428,10 @@ Nothing here raises, for the reason [`plan_removal()`](#outrage.config.plan_remo
 ### outrage.config.plan_removal(path: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), scope: [str](https://docs.python.org/3/builtins/stdtypes.html#str), name: [str](https://docs.python.org/3/builtins/stdtypes.html#str) = SERVER_NAME) → [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Change](#outrage.config.Change), [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)] | [None](https://docs.python.org/3/builtins/constants.html#None), [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)]
 
 Work out what taking `name`'s entry out of `path` would change.
+
+An entry carrying the marker is the one taken, whatever its name, and
+`name` only when none does: an unmarked file - every `.mcp.json` - is
+keyed by name as it always was.
 
 Returns what [`plan()`](#outrage.config.plan) returns, so a caller previews and writes the same
 way, with `None` in place of the configuration when there is nothing to

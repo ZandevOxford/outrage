@@ -8,7 +8,7 @@ Command line tool for the Outrage document store
 
 ```text
 outrage [-h] [--version]
-        {init,uninit,sessionstart,config,backup,log,get,set,ingest,make_contents,ls,dump,smart-search,copy,export,import,pack,rm,check,schema,mounts,info}
+        {init,uninit,sessionstart,config,desktop,backup,log,get,set,ingest,make_contents,ls,dump,smart-search,copy,export,import,pack,rm,check,schema,mounts,info}
         ...
 ```
 
@@ -23,6 +23,7 @@ outrage [-h] [--version]
 - [`uninit`](#uninit) - remove the MCP server entries, session hooks and packaged files
 - [`sessionstart`](#sessionstart) - emit the managed SessionStart context as hook JSON
 - [`config`](#config) - write the MCP server configuration for a project or user
+- [`desktop`](#desktop) - register the MCP server with the Claude Desktop app, or remove it
 - [`backup`](#backup) - copy the store to a verified snapshot
 - [`log`](#log) - read back the event log
 - [`get`](#get) - print the document stored at a key
@@ -163,6 +164,40 @@ outrage config [-h] [--scope {project,user}] [--project-dir PATH]
 - `--no-remount` - Record --no-remount on the server entry, so the server offers no 'mount' or 'unmount' tool and its mounts are only what it was started with. On by default there, and MCP-only: this front end builds its table from scratch every run and has nothing to change. Added by a re-run, never removed by one.
 - `--no-versioning` - Record --no-versioning on the server entry, so the server keeps no earlier version of what it overwrites or deletes. On by default there, in SQLite stores only. Added by a re-run, never removed by one.
 - `--smart-search` - Record --smart-search on the server entry, so the server offers the experimental 'smart_search' tool, which sends document text to a System One model to be judged. Off by default there, and it needs a model configured: TYPESAFE_API_KEY, or the [smart_search] table of ~/.outrage/config.toml. Added by a re-run, never removed by one.
+- `--dry-run` - Report what would change without writing anything.
+
+## `desktop`
+
+Register the outrage MCP server with the Claude Desktop app, in its claude_desktop_config.json:
+under ~/Library/Application Support/Claude on macOS, %APPDATA%\Claude on Windows (or the Microsoft
+Store build's own folder, which it reads instead, when there is one) and ~/.config/Claude elsewhere.
+The app belongs to no project, so the store is the user-wide ~/.outrage unless --dir names another.
+Only outrage's entry is touched, and it is marked, so it is found again if renamed. Options already
+on it are kept unless this run names the same one. No skills are installed: the app keeps those in
+the account, not on disk. Restart the app to pick up a change.
+
+### Usage
+
+```text
+outrage desktop [-h] [--dir PATH] [--config FILE] [--log [PATH]]
+                [--log-content {none,excerpt,full}] [--no-info]
+                [--no-remount] [--no-versioning] [--smart-search]
+                [--remove] [--force] [--dry-run]
+```
+
+### Arguments
+
+- `-h, --help` - show this help message and exit
+- `--dir PATH` - Store directory to record. Defaults to the user-wide ~/.outrage.
+- `--config FILE` - Configuration file to write, in place of the one the app reads on this system. Used as given, where the app's own folder has to exist.
+- `--log [PATH]` - Record the server's requests and store accesses as JSON lines. Without a path, writes log.jsonl in the store directory. Omitted, and so off, unless asked for.
+- `--log-content {none,excerpt,full}` - How much document text the log keeps. Only used alongside --log.
+- `--no-info` - Record --no-info on the server entry, so the server offers no 'info' tool: no report of its Python environment, store directory, mount configuration files, mounts or log. On by default there. Like every option here it can only be added by a re-run, never removed by one -- taking it away is an edit to the file.
+- `--no-remount` - Record --no-remount on the server entry, so the server offers no 'mount' or 'unmount' tool and its mounts are only what it was started with. On by default there, and MCP-only: this front end builds its table from scratch every run and has nothing to change. Added by a re-run, never removed by one.
+- `--no-versioning` - Record --no-versioning on the server entry, so the server keeps no earlier version of what it overwrites or deletes. On by default there, in SQLite stores only. Added by a re-run, never removed by one.
+- `--smart-search` - Record --smart-search on the server entry, so the server offers the experimental 'smart_search' tool, which sends document text to a System One model to be judged. Off by default there, and it needs a model configured: TYPESAFE_API_KEY, or the [smart_search] table of ~/.outrage/config.toml. Added by a re-run, never removed by one.
+- `--remove` - Remove outrage's entry instead. Refuses, writing nothing, when the entry carries something outrage did not write.
+- `--force` - With --remove, remove the entry even over what it refuses for.
 - `--dry-run` - Report what would change without writing anything.
 
 ## `backup`

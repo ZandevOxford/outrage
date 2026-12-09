@@ -118,19 +118,21 @@ argument belongs to the command contract and needs no undocumented JSON
 tolerance. Both client behaviours this project has been burnt by were
 undocumented ones.
 
-**Match on the stable part, never the whole marker.** `:vN` is
-informational, and so is the product name in front of it. A matcher that
-includes either stops recognising the entry it exists to replace the moment
-that part changes, which is how one hook becomes two.
+**Match every name this product has had, and no other.** `:vN` is
+informational and left out of the match. A matcher that includes it stops
+recognising the entry it exists to replace when it changes, which is how one
+hook becomes two.
 
-That is not hypothetical: the rename to `outrage` moved the name, an upgrade
-stopped recognising what the previous release had written, and `init`
-appended a second session-start hook instead of replacing the first. So
-[`MARKER`](#outrage.install.MARKER) is what gets *written* and [`MARKER_MATCH`](#outrage.install.MARKER_MATCH) is what gets
-*compared*, and the second is the part a rename does not touch. The cost is a
-slightly wider namespace claim - any entry carrying `-managed:session-start`
-is treated as ours - which is the same bet the previous matcher already made
-one word further along.
+The product name is in the match, but as a list, not one spelling. The rename
+from `rage` to `outrage` once moved the name, an upgrade stopped
+recognising what the previous release had written, and `init` appended a
+second session-start hook instead of replacing the first. So [`MARKER`](#outrage.install.MARKER) is
+what gets *written* and [`MARKER_PATTERN`](#outrage.install.MARKER_PATTERN) is what gets *compared*, and it
+names both. Leaving the name out altogether, as this once did, claims any
+entry carrying `-managed:session-start`. That breaks as soon as another
+tool uses the same scheme in a file shared with this one: `divinatory`
+marks its server entries `divinatory-managed:mcp-server`. A future rename
+adds its old name to the pattern.
 
 ## The bridge this is
 
@@ -247,16 +249,23 @@ Every hook `outrage init` writes, in the order it reports them.
 What gets written into the entry, minus the `:vN` the template adds. One
 marker for both harnesses: it names the hook, not the client.
 
-### outrage.install.MARKER_MATCH *= '-managed:session-start'*
+### outrage.install.MARKER_MATCH *= 'outrage-managed:session-start'*
 
-What a matcher compares against: [`MARKER`](#outrage.install.MARKER) without the product name, so
-that an entry written under a former name is still recognised as ours and
-replaced rather than duplicated. See the module docstring.
+[`MARKER`](#outrage.install.MARKER) without the version, under the current name only. Kept for
+callers of the earlier API; [`MARKER_PATTERN`](#outrage.install.MARKER_PATTERN) is what [`is_ours()`](#outrage.install.is_ours)
+compares, since it also recognises the former name.
+
+### outrage.install.MARKER_PATTERN *= re.compile('(?<![\\\\w-])(?:out)?rage-managed:session-start')*
+
+What a matcher compares against: [`MARKER`](#outrage.install.MARKER) under every name this product
+has had, `rage` and `outrage`, without the version. The lookbehind keeps
+another product whose name ends in one of those from matching. See the module
+docstring.
 
 ### outrage.install.SESSIONSTART_MARKER *= 'outrage-managed:session-start:v3'*
 
-The complete marker written as the final CLI argument. The stable part is
-still [`MARKER_MATCH`](#outrage.install.MARKER_MATCH); the version remains informational.
+The complete marker written as the final CLI argument. What recognises it is
+[`MARKER_PATTERN`](#outrage.install.MARKER_PATTERN); the version remains informational.
 
 ### outrage.install.SETTINGS_NAME *= 'settings.json'*
 
@@ -703,8 +712,9 @@ has to be taught the next one. Codex arrived and needed nothing here, which
 is the argument. Nothing but our own entry carries a string in this
 namespace.
 
-Compares [`MARKER_MATCH`](#outrage.install.MARKER_MATCH), not [`MARKER`](#outrage.install.MARKER). See the module docstring
-on why neither the version nor the product name is part of it.
+Compares [`MARKER_PATTERN`](#outrage.install.MARKER_PATTERN), not [`MARKER`](#outrage.install.MARKER). See the module
+docstring on why the version is not part of it and every former product
+name is.
 
 ### outrage.install.plan(path: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), entry: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, \*, target: [HookTarget](#outrage.install.HookTarget) = CLAUDE_HOOK) → [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[HookChange](#outrage.install.HookChange), [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)], [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)]
 

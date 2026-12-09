@@ -33,6 +33,15 @@ such that when you run your LLM harness the agent will use the Outrage store
 as a memory. [Getting started](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/getting-started.md)
 has more.
 
+To use Outrage from the Claude Desktop app as well, run:
+
+`outrage desktop`
+
+This registers the MCP server in the app's configuration, using the
+user-wide store in `~/.outrage`, and `outrage desktop --remove` takes it out
+again. Restart the app afterwards. It installs no skills: the app keeps
+those in your account, not on disk.
+
 ## Guides
 
 * [Getting started](https://github.com/ZandevOxford/outrage/blob/main/src/outrage/documents/guides/getting-started.md)

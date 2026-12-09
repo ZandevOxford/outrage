@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 import outrage
+from outrage import config as config_module
 from outrage import home, mountfile, mounts, shipped
 from outrage import ingest as ingest_module
 from outrage import install as install_module
@@ -3650,3 +3651,83 @@ def test_smart_search_refuses_over_a_broken_tuning_file(searchable, monkeypatch,
 
     assert status == 1
     assert "the smart search tuning tuning.json is not JSON" in capsys.readouterr().err
+
+
+# -- outrage desktop --------------------------------------------------------
+
+
+def test_desktop_registers_a_marked_entry_and_leaves_the_rest(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+    path.write_text(json.dumps({"mcpServers": {"x": {"command": "x"}}, "preferences": {"a": 1}}))
+
+    status, output = run("desktop", "--config", str(path), "--dir", str(tmp_path / "store"))
+
+    assert status == 0
+    loaded = json.loads(path.read_text())
+    assert loaded["preferences"] == {"a": 1} and loaded["mcpServers"]["x"] == {"command": "x"}
+    args = loaded["mcpServers"]["outrage"]["args"]
+    assert args[0] == config_module.SERVER_MARKER
+    assert args[1:] == ["--dir", str((tmp_path / "store").resolve())]
+    assert "Claude Desktop configuration" in output
+    assert "skills: not installed" in output
+    assert "Restart Claude Desktop" in output
+
+
+def test_desktop_defaults_to_the_user_wide_store(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+
+    run("desktop", "--config", str(path))
+
+    args = servers(path)["outrage"]["args"]
+    assert args[args.index("--dir") + 1] == str(config_module.desktop_store_dir())
+
+
+def test_desktop_dry_run_writes_nothing(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+
+    status, output = run("desktop", "--config", str(path), "--dry-run")
+
+    assert status == 0 and "would add" in output
+    assert not path.exists()
+
+
+def test_desktop_refuses_when_the_app_folder_is_missing(tmp_path, monkeypatch, capsys):
+    missing = tmp_path / "nowhere" / "claude_desktop_config.json"
+    monkeypatch.setattr(config_module, "desktop_config_path", lambda: missing)
+
+    status, _ = run("desktop")
+
+    assert status == 1
+    said = capsys.readouterr().err
+    assert "is the app installed?" in said and "--config" in said
+    assert not missing.parent.exists()
+
+
+def test_desktop_remove_takes_only_its_own_entry(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+    theirs = {"command": "/d", "args": ["divinatory-managed:mcp-server:v1"]}
+    path.write_text(json.dumps({"mcpServers": {"divinatory": theirs}}))
+    run("desktop", "--config", str(path))
+
+    status, output = run("desktop", "--config", str(path), "--remove")
+
+    assert status == 0 and "removed" in output
+    assert servers(path) == {"divinatory": theirs}
+
+
+def test_desktop_remove_refuses_over_a_hand_added_field_unless_forced(tmp_path, capsys):
+    path = tmp_path / "claude_desktop_config.json"
+    run("desktop", "--config", str(path))
+    loaded = json.loads(path.read_text())
+    loaded["mcpServers"]["outrage"]["env"] = {"X": "1"}
+    path.write_text(json.dumps(loaded))
+    capsys.readouterr()
+
+    status, _ = run("desktop", "--config", str(path), "--remove")
+    assert status == 1
+    assert "'env'" in capsys.readouterr().err
+    assert "outrage" in servers(path)
+
+    status, _ = run("desktop", "--config", str(path), "--remove", "--force")
+    assert status == 0
+    assert servers(path) == {}

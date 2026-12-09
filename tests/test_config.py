@@ -840,7 +840,7 @@ def test_a_marked_table_is_found_under_another_name(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "old_marker", ["outrage-managed:mcp-server:v0", "rage-managed:mcp-server:v1"]
+    "old_marker", ["outrage-managed:mcp-server:v0", "outrage-managed:mcp-server:v9"]
 )
 def test_a_marker_of_another_version_or_name_is_replaced_not_kept(tmp_path, old_marker):
     """An old marker inherited behind `--log` would become the log's path."""
@@ -855,6 +855,22 @@ def test_a_marker_of_another_version_or_name_is_replaced_not_kept(tmp_path, old_
     args = tomllib.loads(path.read_text())["mcp_servers"]["outrage"]["args"]
     assert [a for a in args if config_module.is_server_marker(a)] == [config_module.SERVER_MARKER]
     assert args[0] == config_module.SERVER_MARKER
+
+
+def test_another_products_marked_table_is_left_alone(tmp_path):
+    """divinatory marks its table the same way, and shares Codex's file."""
+    path = tmp_path / "config.toml"
+    path.write_text(
+        '[mcp_servers.divinatory]\ncommand = "/d"\nargs = ["divinatory-managed:mcp-server:v1"]\n',
+        encoding="utf-8",
+    )
+
+    change = apply_codex(path, codex_entry(tmp_path))
+
+    assert change.name == "outrage"
+    loaded = tomllib.loads(path.read_text())["mcp_servers"]
+    assert loaded["divinatory"] == {"command": "/d", "args": ["divinatory-managed:mcp-server:v1"]}
+    assert loaded["outrage"]["command"] == "/env/bin/outrage-server"
 
 
 def test_a_new_table_among_others_keeps_the_blank_line_before_the_next(tmp_path):
@@ -901,3 +917,89 @@ def test_a_codex_file_keeps_its_permissions(tmp_path):
     apply_codex(path, codex_entry(tmp_path))
 
     assert stat.S_IMODE(path.stat().st_mode) == 0o640
+
+
+# -- Claude Desktop ---------------------------------------------------------
+
+
+def servers(path: Path) -> dict:
+    return json.loads(path.read_text())["mcpServers"]
+
+
+def desktop_entry(tmp_path: Path) -> dict:
+    return server_entry(tmp_path / "store", ["/env/bin/outrage-server"], marked=True)
+
+
+@pytest.mark.parametrize(
+    ("platform", "environ", "expected"),
+    [
+        ("darwin", {}, "Library/Application Support/Claude"),
+        ("linux", {}, ".config/Claude"),
+        ("linux", {"XDG_CONFIG_HOME": "XDG"}, "XDG/Claude"),
+        ("win32", {"APPDATA": "Roaming"}, "Roaming/Claude"),
+        ("win32", {}, "AppData/Roaming/Claude"),
+    ],
+)
+def test_the_desktop_file_is_where_each_system_keeps_it(tmp_path, platform, environ, expected):
+    environ = {name: str(tmp_path / value) for name, value in environ.items()}
+    path = config_module.desktop_config_path(platform=platform, environ=environ, home=tmp_path)
+    assert path == tmp_path / expected / config_module.DESKTOP_CONFIG_NAME
+
+
+def test_the_windows_store_builds_folder_wins_over_the_documented_one(tmp_path):
+    """The MSIX build silently ignores %APPDATA%, so its own copy is the one read."""
+    packages = tmp_path / "Local" / "Packages"
+    (packages / "Claude_aaa").mkdir(parents=True)
+    held = packages / "Claude_bbb" / "LocalCache" / "Roaming" / "Claude"
+    held.mkdir(parents=True)
+    environ = {"LOCALAPPDATA": str(tmp_path / "Local"), "APPDATA": str(tmp_path / "Roaming")}
+
+    path = config_module.desktop_config_path(platform="win32", environ=environ, home=tmp_path)
+
+    assert path.parent == held
+
+
+def test_a_windows_store_package_without_the_folder_yet_still_wins(tmp_path):
+    packages = tmp_path / "Local" / "Packages"
+    (packages / "Claude_aaa").mkdir(parents=True)
+    environ = {"LOCALAPPDATA": str(tmp_path / "Local"), "APPDATA": str(tmp_path / "Roaming")}
+
+    path = config_module.desktop_config_path(platform="win32", environ=environ, home=tmp_path)
+
+    assert path.parent == packages / "Claude_aaa" / "LocalCache" / "Roaming" / "Claude"
+
+
+def test_the_desktop_store_is_the_user_wide_directory():
+    assert config_module.desktop_store_dir() == Path.home() / ".outrage"
+
+
+def test_a_marked_json_entry_is_found_under_another_name(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+    write_json(path, {"mcpServers": {"mine": desktop_entry(tmp_path)}})
+
+    change = apply(path, desktop_entry(tmp_path / "elsewhere"))
+
+    assert change.name == "mine" and change.action == "updated"
+    assert set(servers(path)) == {"mine"}
+
+
+def test_another_products_marked_json_entry_is_left_alone(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+    theirs = {"command": "/d", "args": ["divinatory-managed:mcp-server:v1"]}
+    write_json(path, {"mcpServers": {"divinatory": theirs}})
+
+    change = apply(path, desktop_entry(tmp_path))
+
+    assert change.name == "outrage" and change.action == "created"
+    assert servers(path)["divinatory"] == theirs
+
+
+def test_removal_takes_the_marked_entry_whatever_its_name(tmp_path):
+    path = tmp_path / "claude_desktop_config.json"
+    theirs = {"command": "/d", "args": ["divinatory-managed:mcp-server:v1"]}
+    write_json(path, {"mcpServers": {"divinatory": theirs, "mine": desktop_entry(tmp_path)}})
+
+    change, merged, _ = config_module.plan_removal(path, "user")
+
+    assert change.name == "mine" and change.action == "removed"
+    assert merged["mcpServers"] == {"divinatory": theirs}
