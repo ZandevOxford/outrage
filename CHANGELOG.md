@@ -2,7 +2,7 @@
 
 Notable changes to `outrage`. This project follows [semantic versioning](https://semver.org).
 
-## Unreleased
+## 1.5.1 - 2026-12-10
 
 `outrage desktop` on Windows now writes to every folder the Claude Desktop app
 may be reading, and `--remove` takes the entry out of all of them. The
