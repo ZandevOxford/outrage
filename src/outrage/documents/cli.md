@@ -169,12 +169,12 @@ outrage config [-h] [--scope {project,user}] [--project-dir PATH]
 ## `desktop`
 
 Register the outrage MCP server with the Claude Desktop app, in its claude_desktop_config.json:
-under ~/Library/Application Support/Claude on macOS, %APPDATA%\Claude on Windows (or the Microsoft
-Store build's own folder, which it reads instead, when there is one) and ~/.config/Claude elsewhere.
-The app belongs to no project, so the store is the user-wide ~/.outrage unless --dir names another.
-Only outrage's entry is touched, and it is marked, so it is found again if renamed. Options already
-on it are kept unless this run names the same one. No skills are installed: the app keeps those in
-the account, not on disk. Restart the app to pick up a change.
+under ~/Library/Application Support/Claude on macOS, %APPDATA%\Claude on Windows (and the Microsoft
+Store build's own folders, which it may read instead, wherever they exist) and ~/.config/Claude
+elsewhere. The app belongs to no project, so the store is the user-wide ~/.outrage unless --dir
+names another. Only outrage's entry is touched, and it is marked, so it is found again if renamed.
+Options already on it are kept unless this run names the same one. No skills are installed: the app
+keeps those in the account, not on disk. Restart the app to pick up a change.
 
 ### Usage
 

@@ -2,6 +2,19 @@
 
 Notable changes to `outrage`. This project follows [semantic versioning](https://semver.org).
 
+## Unreleased
+
+`outrage desktop` on Windows now writes to every folder the Claude Desktop app
+may be reading, and `--remove` takes the entry out of all of them. The
+Microsoft Store build has been seen reading
+`%LOCALAPPDATA%\Claude-Data\claude_<id>` rather than the folder under its
+package that 1.5.0 chose, and the app silently ignores a file in a folder it
+does not read. Which one an install reads cannot be told from outside, so
+each of that folder, the package's own and `%APPDATA%\Claude` gets the entry
+if it exists. A removal refused in any of them writes none.
+`config.desktop_config_paths()` names them all; `desktop_config_path()` is the
+first of them.
+
 ## 1.5.0 - 2026-12-09
 
 `outrage desktop` registers the MCP server with the Claude Desktop app, in

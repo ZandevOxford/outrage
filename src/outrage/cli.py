@@ -339,8 +339,8 @@ def argument_parser() -> argparse.ArgumentParser:
         description=(
             "Register the outrage MCP server with the Claude Desktop app, in its "
             "claude_desktop_config.json: under ~/Library/Application Support/Claude "
-            "on macOS, %APPDATA%\\Claude on Windows (or the Microsoft Store "
-            "build's own folder, which it reads instead, when there is one) and "
+            "on macOS, %APPDATA%\\Claude on Windows (and the Microsoft Store "
+            "build's own folders, which it may read instead, wherever they exist) and "
             "~/.config/Claude elsewhere. The app belongs to no project, so the "
             "store is the user-wide ~/.outrage unless --dir names another. Only "
             "outrage's entry is touched, and it is marked, so it is found again "
@@ -1843,30 +1843,47 @@ _DESKTOP_LABEL = "Claude Desktop"
 
 
 def _desktop_command(args: argparse.Namespace, out: TextIO) -> int:
-    """Register outrage with Claude Desktop, remove it, or say what either would do."""
+    """Register outrage with Claude Desktop, remove it, or say what either would do.
+
+    On Windows there can be several files the app might be reading, and every
+    one of them is planned before any is written, so a refusal in one leaves
+    them all as they were.
+    """
     given = args.config is not None
-    path = (
-        Path(args.config).expanduser().absolute() if given else config_module.desktop_config_path()
+    paths = (
+        (Path(args.config).expanduser().absolute(),)
+        if given
+        else config_module.desktop_config_paths()
     )
     scope = config_module.DESKTOP_SCOPE
 
     if args.remove:
-        change, merged, original = config_module.plan_removal(path, scope)
-        if args.force and change.refusals and all(r.overridable for r in change.refusals):
-            change = dataclasses.replace(change, action="removed")
-        _report(change, out, dry_run=args.dry_run, label=_DESKTOP_LABEL)
-        if change.action == "refused":
-            _report_refusals(change.refusals, forced=args.force)
+        planned = []
+        refused = False
+        for path in paths:
+            change, merged, original = config_module.plan_removal(path, scope)
+            if args.force and change.refusals and all(r.overridable for r in change.refusals):
+                change = dataclasses.replace(change, action="removed")
+            _report(change, out, dry_run=args.dry_run, label=_DESKTOP_LABEL)
+            if change.action == "refused":
+                _report_refusals(change.refusals, forced=args.force)
+                refused = True
+            planned.append((path, change, merged, original))
+        if refused:
             return 1
-        if change.writes and merged is not None and not args.dry_run:
-            config_module.write_config(path, merged, original)
+        wrote = False
+        for path, change, merged, original in planned:
+            if change.writes and merged is not None and not args.dry_run:
+                config_module.write_config(path, merged, original)
+                wrote = True
+        if wrote:
             print(_DESKTOP_RESTART, file=out)
         return 0
 
-    if not given and not path.parent.is_dir():
+    if not given and not paths[0].parent.is_dir():
         # Most likely the app is not installed, and a folder made for it here
         # would be one nothing reads.
-        raise config_module.ConfigError("desktop-not-found", folder=str(path.parent))
+        raise config_module.ConfigError("desktop-not-found", folder=str(paths[0].parent))
 
     directory = args.directory or config_module.desktop_store_dir()
     entry = config_module.server_entry(
@@ -1879,11 +1896,18 @@ def _desktop_command(args: argparse.Namespace, out: TextIO) -> int:
         smart_search=args.smart_search,
         marked=True,
     )
-    change, merged, original = config_module.plan(path, scope, entry)
-    _report(change, out, dry_run=args.dry_run, label=_DESKTOP_LABEL)
+    planned = []
+    for path in paths:
+        change, merged, original = config_module.plan(path, scope, entry)
+        _report(change, out, dry_run=args.dry_run, label=_DESKTOP_LABEL)
+        planned.append((path, change, merged, original))
     print("  skills: not installed; the app keeps them in the account, not on disk", file=out)
-    if change.writes and not args.dry_run:
-        config_module.write_config(path, merged, original)
+    wrote = False
+    for path, change, merged, original in planned:
+        if change.writes and not args.dry_run:
+            config_module.write_config(path, merged, original)
+            wrote = True
+    if wrote:
         print(_DESKTOP_RESTART, file=out)
     return 0
 

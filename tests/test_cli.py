@@ -3693,7 +3693,7 @@ def test_desktop_dry_run_writes_nothing(tmp_path):
 
 def test_desktop_refuses_when_the_app_folder_is_missing(tmp_path, monkeypatch, capsys):
     missing = tmp_path / "nowhere" / "claude_desktop_config.json"
-    monkeypatch.setattr(config_module, "desktop_config_path", lambda: missing)
+    monkeypatch.setattr(config_module, "desktop_config_paths", lambda: (missing,))
 
     status, _ = run("desktop")
 
@@ -3701,6 +3701,45 @@ def test_desktop_refuses_when_the_app_folder_is_missing(tmp_path, monkeypatch, c
     said = capsys.readouterr().err
     assert "is the app installed?" in said and "--config" in said
     assert not missing.parent.exists()
+
+
+def _two_desktop_files(tmp_path, monkeypatch):
+    paths = tuple(
+        tmp_path / folder / "claude_desktop_config.json" for folder in ("data", "package")
+    )
+    for path in paths:
+        path.parent.mkdir()
+    monkeypatch.setattr(config_module, "desktop_config_paths", lambda: paths)
+    return paths
+
+
+def test_desktop_writes_and_removes_every_file_the_app_may_read(tmp_path, monkeypatch):
+    paths = _two_desktop_files(tmp_path, monkeypatch)
+
+    status, output = run("desktop", "--dir", str(tmp_path / "store"))
+
+    assert status == 0
+    assert all("outrage" in servers(path) for path in paths)
+    assert all(str(path) in output for path in paths)
+    assert output.count("Restart Claude Desktop") == 1
+
+    status, _ = run("desktop", "--remove")
+
+    assert status == 0
+    assert all(servers(path) == {} for path in paths)
+
+
+def test_desktop_removal_refused_in_one_file_writes_neither(tmp_path, monkeypatch, capsys):
+    paths = _two_desktop_files(tmp_path, monkeypatch)
+    run("desktop", "--dir", str(tmp_path / "store"))
+    loaded = json.loads(paths[1].read_text())
+    loaded["mcpServers"]["outrage"]["env"] = {"X": "1"}
+    paths[1].write_text(json.dumps(loaded))
+
+    status, _ = run("desktop", "--remove")
+
+    assert status == 1
+    assert all("outrage" in servers(path) for path in paths)
 
 
 def test_desktop_remove_takes_only_its_own_entry(tmp_path):

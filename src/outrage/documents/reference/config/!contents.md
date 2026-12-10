@@ -11,163 +11,166 @@
 3838 3838 67
 
 ### outrage.config.CLI_SCRIPT_NAME *= 'outrage'*
-5345 5345 92
+5656 5656 96
 
 ### outrage.config.CODEX_CONFIG_NAME *= PosixPath('.codex/config.toml')*
-5691 5691 99
+6002 6002 103
 
 ### outrage.config.CODEX_SERVERS_FIELD *= 'mcp_servers'*
-5834 5834 103
+6145 6145 107
 
 ### outrage.config.CURSOR_CONFIG_NAME *= PosixPath('.cursor/mcp.json')*
-5928 5928 107
+6239 6239 111
 
 ### outrage.config.CURSOR_SCOPE *= 'project'*
-6223 6223 113
+6534 6534 117
 
 ### outrage.config.CURSOR_SERVER_TYPE *= 'stdio'*
-6527 6527 120
+6838 6838 124
 
 ### outrage.config.DESKTOP_APP_DIR *= 'Claude'*
-6717 6717 125
+7028 7028 129
 
 ### outrage.config.DESKTOP_CONFIG_NAME *= 'claude_desktop_config.json'*
-6842 6842 129
+7153 7153 133
 
 ### outrage.config.DESKTOP_SCOPE *= 'user'*
-6976 6976 133
+7287 7287 137
 
 ### outrage.config.MARKER *= 'outrage-managed:mcp-server'*
-7168 7168 138
+7479 7479 142
 
 ### outrage.config.MARKER_MATCH *= 'outrage-managed:mcp-server'*
-7340 7340 143
+7651 7651 147
 
 ### outrage.config.PROJECT_CONFIG_NAME *= '.mcp.json'*
-7899 7899 152
+8210 8210 156
 
 ### outrage.config.SCOPES *= ('project', 'user')*
-8056 8056 157
+8367 8367 161
 
 ### outrage.config.SCRIPT_NAME *= 'outrage-server'*
-8223 8223 162
+8534 8534 166
 
 ### outrage.config.SERVERS_FIELD *= 'mcpServers'*
-8488 8488 168
+8799 8799 172
 
 ### outrage.config.SERVER_MARKER *= 'outrage-managed:mcp-server:v1'*
-8678 8678 173
+8989 8989 177
 
 ### outrage.config.SERVER_NAME *= 'outrage'*
-8807 8807 177
+9118 9118 181
 
 ### outrage.config.USER_CONFIG_NAME *= '.claude.json'*
-8994 8994 182
+9305 9305 186
 
 ### *class* outrage.config.Change(path: Path, scope: str, name: str, action: str, entry: dict[str, Any], previous: dict[str, Any] | None, refusals: tuple[Refusal, ...] = ())
-9201 9201 187
+9512 9512 191
 
 #### path *: Path*
-10232 10232 193
+10543 10543 197
 
 #### scope *: str*
-10315 10315 195
+10626 10626 199
 
 #### name *: str*
-10391 10391 197
+10702 10702 201
 
 #### action *: str*
-10466 10466 199
+10777 10777 203
 
 #### entry *: dict[str, Any]*
-10710 10710 205
+11021 11021 209
 
 #### previous *: dict[str, Any] | None*
-10914 10914 207
+11225 11225 211
 
 #### refusals *: tuple[Refusal, ...]*
-11244 11244 211
+11555 11555 215
 
 #### *property* writes *: bool*
-11740 11740 220
+12051 12051 224
 
 ### *exception* outrage.config.ConfigError(code: str, \*\*details: Any)
-12118 12118 229
+12429 12429 233
 
 ### outrage.config.WRITING_ACTIONS *= frozenset({'created', 'removed', 'updated'})*
-12516 12516 235
+12827 12827 239
 
 ### outrage.config.codex_config_path(project_dir: str | PathLike[str] | None = None) → Path
-12728 12728 240
+13039 13039 244
 
 ### outrage.config.config_path(scope: str, project_dir: str | PathLike[str] | None = None) → Path
-13184 13186 244
+13495 13497 248
 
 ### outrage.config.cursor_config_path(project_dir: str | PathLike[str] | None = None) → Path
-13673 13677 248
+13984 13988 252
 
 ### outrage.config.cursor_entry(entry: dict[str, Any]) → dict[str, Any]
-14350 14356 256
+14661 14667 260
 
 ### outrage.config.default_store_dir(project_dir: str | PathLike[str] | None = None) → Path
-15259 15267 266
+15570 15578 270
 
 ### outrage.config.desktop_config_path(\*, platform: str | None = None, environ: Mapping[str, str] | None = None, home: Path | None = None) → Path
-15694 15704 270
+16005 16015 274
+
+### outrage.config.desktop_config_paths(\*, platform: str | None = None, environ: Mapping[str, str] | None = None, home: Path | None = None) → tuple[Path, ...]
+16789 16801 278
 
 ### outrage.config.desktop_store_dir() → Path
-16718 16730 279
+17908 17922 287
 
 ### outrage.config.entry_refusals(entry: Mapping[str, Any]) → list[Refusal]
-16998 17012 286
+18188 18204 294
 
 ### outrage.config.is_server_marker(value: Any) → bool
-17903 17919 299
+19093 19111 307
 
 ### outrage.config.known_fields() → frozenset[str]
-18147 18165 303
+19337 19357 311
 
 ### outrage.config.known_options() → frozenset[str]
-18594 18614 311
+19784 19806 319
 
 ### outrage.config.launch_command(executable: str | PathLike[str] | None = None) → list[str]
-19423 19445 326
+20613 20637 334
 
 ### outrage.config.merge_entry(previous: dict[str, Any] | None, entry: dict[str, Any]) → dict[str, Any]
-20228 20252 336
+21418 21444 344
 
 ### outrage.config.mounts_in(args: Sequence[str]) → list[str]
-23140 23166 379
+24330 24358 387
 
 ### outrage.config.plan(path: Path, scope: str, entry: dict[str, Any], name: str = SERVER_NAME) → tuple[Change, dict[str, Any], str | None]
-23839 23867 389
+25029 25059 397
 
 ### outrage.config.plan_codex(path: Path, entry: dict[str, Any], name: str = SERVER_NAME) → tuple[Change, TOMLDocument, str | None]
-24904 24934 396
+26094 26126 404
 
 ### outrage.config.plan_codex_removal(path: Path, name: str = SERVER_NAME) → tuple[Change, TOMLDocument | None, str | None]
-26207 26239 411
+27397 27431 419
 
 ### outrage.config.plan_removal(path: Path, scope: str, name: str = SERVER_NAME) → tuple[Change, dict[str, Any] | None, str | None]
-27474 27508 428
+28664 28700 436
 
 ### outrage.config.read_config(path: Path) → tuple[dict[str, Any], str | None]
-29620 29656 457
+30810 30848 465
 
 ### outrage.config.read_toml(path: Path) → tuple[TOMLDocument, str | None]
-30439 30477 466
+31629 31669 474
 
 ### outrage.config.script_command(script: str, executable: str | PathLike[str] | None = None) → list[str] | None
-31001 31041 473
+32191 32233 481
 
 ### outrage.config.server_entry(directory: str | PathLike[str], command: list[str] | None = None, \*, log: Any = None, log_content: str | None = None, no_info: bool = False, no_remount: bool = False, no_versioning: bool = False, smart_search: bool = False, marked: bool = False) → dict[str, Any]
-32120 32162 487
+33310 33354 495
 
 ### outrage.config.split_args(args: Sequence[str]) → list[tuple[str, list[str]]]
-36275 36319 540
+37465 37511 548
 
 ### outrage.config.write_config(path: Path, config: dict[str, Any], original: str | None = None) → None
-37286 37332 551
+38476 38524 559
 
 ### outrage.config.write_toml(path: Path, document: TOMLDocument, original: str | None = None) → None
-38201 38249 561
+39391 39441 569

@@ -946,27 +946,42 @@ def test_the_desktop_file_is_where_each_system_keeps_it(tmp_path, platform, envi
     assert path == tmp_path / expected / config_module.DESKTOP_CONFIG_NAME
 
 
-def test_the_windows_store_builds_folder_wins_over_the_documented_one(tmp_path):
-    """The MSIX build silently ignores %APPDATA%, so its own copy is the one read."""
-    packages = tmp_path / "Local" / "Packages"
-    (packages / "Claude_aaa").mkdir(parents=True)
-    held = packages / "Claude_bbb" / "LocalCache" / "Roaming" / "Claude"
-    held.mkdir(parents=True)
-    environ = {"LOCALAPPDATA": str(tmp_path / "Local"), "APPDATA": str(tmp_path / "Roaming")}
-
-    path = config_module.desktop_config_path(platform="win32", environ=environ, home=tmp_path)
-
-    assert path.parent == held
+def _windows(tmp_path):
+    return {"LOCALAPPDATA": str(tmp_path / "Local"), "APPDATA": str(tmp_path / "Roaming")}
 
 
-def test_a_windows_store_package_without_the_folder_yet_still_wins(tmp_path):
-    packages = tmp_path / "Local" / "Packages"
-    (packages / "Claude_aaa").mkdir(parents=True)
-    environ = {"LOCALAPPDATA": str(tmp_path / "Local"), "APPDATA": str(tmp_path / "Roaming")}
+def test_every_windows_folder_the_app_may_read_is_found(tmp_path):
+    """The MSIX build has been seen reading Claude-Data and its package copy, not %APPDATA%."""
+    local = tmp_path / "Local"
+    data = local / "Claude-Data" / "claude_pzs8sxrjxfjjx"
+    package = local / "Packages" / "Claude_pzs8sxrjxfjjx" / "LocalCache" / "Roaming" / "Claude"
+    documented = tmp_path / "Roaming" / "Claude"
+    for folder in (data, package, documented):
+        folder.mkdir(parents=True)
+    (local / "Packages" / "Claude_unused").mkdir()  # holds no Claude folder of its own
+    (local / "Claude-Data" / "stray.json").write_text("{}")  # not one of the app's folders
 
-    path = config_module.desktop_config_path(platform="win32", environ=environ, home=tmp_path)
+    found = config_module.desktop_config_paths(platform="win32", environ=_windows(tmp_path))
 
-    assert path.parent == packages / "Claude_aaa" / "LocalCache" / "Roaming" / "Claude"
+    name = config_module.DESKTOP_CONFIG_NAME
+    assert found == tuple(folder / name for folder in (data, package, documented))
+    first = config_module.desktop_config_path(platform="win32", environ=_windows(tmp_path))
+    assert first == found[0]
+
+
+def test_the_documented_windows_folder_is_not_needed_when_another_exists(tmp_path):
+    package = tmp_path / "Local" / "Packages" / "Claude_x" / "LocalCache" / "Roaming" / "Claude"
+    package.mkdir(parents=True)
+
+    found = config_module.desktop_config_paths(platform="win32", environ=_windows(tmp_path))
+
+    assert found == (package / config_module.DESKTOP_CONFIG_NAME,)
+
+
+def test_with_no_windows_folder_the_documented_one_is_named(tmp_path):
+    found = config_module.desktop_config_paths(platform="win32", environ=_windows(tmp_path))
+
+    assert found == (tmp_path / "Roaming" / "Claude" / config_module.DESKTOP_CONFIG_NAME,)
 
 
 def test_the_desktop_store_is_the_user_wide_directory():

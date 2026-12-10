@@ -68,14 +68,18 @@ documented and do not improve on it.
 
 The Claude Desktop app reads one `claude_desktop_config.json` for its user, in
 `.mcp.json`'s shape, so the same [`plan()`](#outrage.config.plan) writes it and only the path is
-new. Where that is depends on the system - [`desktop_config_path()`](#outrage.config.desktop_config_path):
+new. Where that is depends on the system - [`desktop_config_paths()`](#outrage.config.desktop_config_paths):
 
 * macOS: `~/Library/Application Support/Claude`.
-* Windows: `%APPDATA%\Claude`, except that the packaged (MSIX) build reads
-  its own copy of that folder under its package,
-  `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude`,
-  and silently ignores a file written to the documented place. So a package
-  folder wins whenever one exists.
+* Windows: `%APPDATA%\Claude` per the documentation, but the packaged
+  (MSIX) build has been seen reading two other places instead, and a file
+  written anywhere else is silently ignored: its own user-data folder,
+  `%LOCALAPPDATA%\Claude-Data\claude_<id>`, and a copy of the roaming
+  folder under its package,
+  `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude`.
+  Which one a given install reads cannot be told from outside, so the entry
+  is written to every one of these folders that exists
+  ([`desktop_config_paths()`](#outrage.config.desktop_config_paths)), and removed from all of them.
 * Anything else: `$XDG_CONFIG_HOME/Claude`, else `~/.config/Claude`.
 
 Desktop has no project, so its one entry cannot name a project's store; the
@@ -269,12 +273,16 @@ Where the store goes when the caller does not say.
 
 ### outrage.config.desktop_config_path(\*, platform: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, environ: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, home: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-Where the Claude Desktop app reads its configuration on this system.
+The most likely of [`desktop_config_paths()`](#outrage.config.desktop_config_paths).
+
+### outrage.config.desktop_config_paths(\*, platform: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None) = None, environ: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None) = None, home: [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [None](https://docs.python.org/3/builtins/constants.html#None) = None) → [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path), ...]
+
+Every file the Claude Desktop app may read its configuration from, most likely first.
 
 `platform`, `environ` and `home` default to this system's, and are
-there to be given for another. On Windows the packaged build's folder is
-preferred: the first one already holding the app's folder, else the first
-package. The file itself need not exist.
+there to be given for another. Only Windows has more than one candidate:
+those whose folder exists are returned, or when none does, the documented
+one alone. The files themselves need not exist.
 
 ### outrage.config.desktop_store_dir() → [Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
